@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>idrmn</title>
+<meta name="description" content="Tlumach, unity-font-kit">
+<script>
+  const root = document.documentElement
+  root.lang = localStorage.lang ?? (navigator.language.startsWith("uk") ? "uk" : "en")
+  if (localStorage.theme) root.style.colorScheme = localStorage.theme
+</script>
+<style>
+  @font-face { font-family: Fixel; font-weight: 400; src: url(FixelText-Regular.woff2); font-display: swap }
+  @font-face { font-family: Fixel; font-weight: 500; src: url(FixelText-Medium.woff2); font-display: swap }
+  :root {
+    color-scheme: light dark;
+    --ground: light-dark(#ffffff, oklch(14% 0.004 75));
+    --ink: light-dark(#161616, oklch(94% 0.011 75));
+    --quiet: light-dark(#5c5c5c, oklch(70% 0.011 75));
+    --accent: light-dark(#3b5cf6, oklch(82% 0.11 88));
+  }
+  :root[lang="uk"] main [lang="en"], :root[lang="en"] main [lang="uk"] { display: none }
+  * { margin: 0; box-sizing: border-box }
+  body {
+    min-height: 100dvh; padding: 32px 24px 64px;
+    background: var(--ground); color: var(--ink);
+    font: 400 18px/1.5 Fixel, system-ui, sans-serif;
+  }
+  header, main { max-width: 640px; margin-inline: auto }
+  header { display: flex; align-items: center; gap: 4px; font-size: 16px }
+  h1 { flex: 1; font: inherit; color: var(--quiet) }
+  button {
+    display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0;
+    border: 0; background: none; color: var(--quiet); font: inherit; cursor: pointer;
+  }
+  button:last-of-type { margin-right: -12px }
+  button:hover, button[aria-pressed="true"] { color: var(--ink) }
+  main { display: grid; gap: 64px; padding-top: clamp(48px, 10vh, 120px) }
+  h2 { font-size: clamp(32px, 7vw, 44px); font-weight: 500; line-height: 1.15; letter-spacing: -0.01em }
+  p { margin-top: 12px; max-width: 34em; color: var(--quiet); text-wrap: pretty }
+  nav { display: flex; gap: 24px; margin-top: 8px }
+  a { padding-block: 8px; color: var(--accent); text-decoration: none }
+  a:hover { text-decoration: underline; text-underline-offset: 4px }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+</style>
+</head>
+<body>
+<header>
+  <h1>idrmn</h1>
+  <button data-lang="uk" lang="uk">Укр</button>
+  <button data-lang="en">En</button>
+  <button id="theme"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path/></svg></button>
+</header>
+<main>
+  <section>
+    <h2>Tlumach</h2>
+    <p lang="en">A translation tool (CAT) for Windows and Linux.</p>
+    <p lang="uk">Програма для перекладачів (CAT) на Windows і&nbsp;Linux.</p>
+    <nav><a href="https://github.com/idrmn/tlumach">GitHub</a><a href="https://tlumach.dev/desktop">tlumach.dev</a></nav>
+  </section>
+  <section>
+    <h2>unity-font-kit</h2>
+    <p lang="en">Replaces fonts in Unity games.</p>
+    <p lang="uk">Інструмент для заміни шрифтів в іграх на Unity.</p>
+    <nav><a href="https://github.com/idrmn/unity-font-kit">GitHub</a></nav>
+  </section>
+</main>
+<script>
+  const SUN = "M15 2h2v5h-2zm6.688 6.9l3.506-3.506l1.414 1.414l-3.506 3.506zM25 15h5v2h-5zm-3.312 8.1l1.414-1.413l3.506 3.506l-1.414 1.414zM15 25h2v5h-2zm-9.606.192L8.9 21.686l1.414 1.414l-3.505 3.506zM2 15h5v2H2zm3.395-8.192l1.414-1.414L10.315 8.9L8.9 10.314zM16 12a4 4 0 1 1-4 4a4.005 4.005 0 0 1 4-4m0-2a6 6 0 1 0 6 6a6 6 0 0 0-6-6"
+  const MOON = "M13.503 5.414a15.076 15.076 0 0 0 11.593 18.194a11.1 11.1 0 0 1-7.975 3.39c-.138 0-.278.005-.418 0a11.094 11.094 0 0 1-3.2-21.584M14.98 3a1 1 0 0 0-.175.016a13.096 13.096 0 0 0 1.825 25.981c.164.006.328 0 .49 0a13.07 13.07 0 0 0 10.703-5.555a1.01 1.01 0 0 0-.783-1.565A13.08 13.08 0 0 1 15.89 4.38A1.015 1.015 0 0 0 14.98 3"
+  const theme = document.getElementById("theme")
+  const system = matchMedia("(prefers-color-scheme: dark)")
+  const isDark = () => (localStorage.theme ?? (system.matches ? "dark" : "light")) === "dark"
+  function show() {
+    const uk = root.lang === "uk"
+    for (const button of document.querySelectorAll("[data-lang]"))
+      button.setAttribute("aria-pressed", String(button.dataset.lang === root.lang))
+    theme.querySelector("path").setAttribute("d", isDark() ? SUN : MOON)
+    theme.setAttribute("aria-label", isDark() ? (uk ? "Світла тема" : "Light theme") : (uk ? "Темна тема" : "Dark theme"))
+  }
+  for (const button of document.querySelectorAll("[data-lang]"))
+    button.onclick = () => { root.lang = localStorage.lang = button.dataset.lang; show() }
+  theme.onclick = () => { root.style.colorScheme = localStorage.theme = isDark() ? "light" : "dark"; show() }
+  system.onchange = show
+  show()
+</script>
+</body>
+</html>
